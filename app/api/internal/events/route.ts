@@ -35,13 +35,24 @@ export async function GET(request: NextRequest) {
         date: eventsTable.date,
         secondTurnDate: eventsTable.secondTurnDate,
         endDate: eventsTable.endDate,
-        locationId: locationsTable.id,
-        locationName: locationsTable.name,
-        locationAddress: locationsTable.address,
-        locationCity: locationsTable.city,
-        locationPostalCode: locationsTable.postalCode,
-        locationCountry: locationsTable.country,
-        locationGoogleMapsUrl: locationsTable.googleMapsUrl,
+        // Drizzle doesn't alias joined columns inside a subquery, so events.id
+        // and locations.id (same for name) would both surface as "id"/"name"
+        // and be ambiguous in the outer select. Alias every location column.
+        locationId: sql<string>`${locationsTable.id}`.as('location_id'),
+        locationName: sql<string>`${locationsTable.name}`.as('location_name'),
+        locationAddress: sql<string>`${locationsTable.address}`.as(
+          'location_address'
+        ),
+        locationCity: sql<string>`${locationsTable.city}`.as('location_city'),
+        locationPostalCode: sql<string>`${locationsTable.postalCode}`.as(
+          'location_postal_code'
+        ),
+        locationCountry: sql<string>`${locationsTable.country}`.as(
+          'location_country'
+        ),
+        locationGoogleMapsUrl: sql<string>`${locationsTable.googleMapsUrl}`.as(
+          'location_google_maps_url'
+        ),
       })
       .from(eventsTable)
       .innerJoin(locationsTable, eq(eventsTable.locationId, locationsTable.id))
