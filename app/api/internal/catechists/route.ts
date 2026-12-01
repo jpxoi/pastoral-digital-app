@@ -34,6 +34,9 @@ export async function GET(request: NextRequest) {
         lastName: usersTable.lastName,
         email: usersTable.email,
         category: usersTable.category,
+        // Single-table subquery: Drizzle strips table qualifiers from columns
+        // interpolated here, so the correlated reference to users.id is spelled
+        // out explicitly to avoid clashing with assignment/program/community.id.
         assignments: sql`
           coalesce((
             SELECT jsonb_agg(jsonb_build_object(
@@ -53,7 +56,7 @@ export async function GET(request: NextRequest) {
             LEFT JOIN catechist_community_assignments membership
               ON membership.assignment_id = assignment.id
             LEFT JOIN communities community ON community.id = membership.community_id
-            WHERE assignment.user_id = ${usersTable.id}
+            WHERE assignment.user_id = "users"."id"
           ), '[]'::jsonb)
         `.as('assignments'),
       })
